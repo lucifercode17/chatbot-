@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Smart School AI Assistant</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="chat-wrapper">
+    <div class="chat-header">
+        🎓 Smart School AI Assistant
+    </div>
+
+    <div id="chat-box" class="chat-box"></div>
+
+    <div class="chat-input">
+        <input type="text" id="user-input" placeholder="Ask something..." />
+        <button onclick="sendMessage()">➤</button>
+    </div>
+</div>
+
+<script>
+function formatResponse(text) {
+    // Convert **bold**
+    text = text.replace(/\*\*(.*?)\*\*/g, "<b>$1</b>");
+
+    // Convert line breaks
+    text = text.replace(/\n/g, "<br>");
+
+    return text;
+}
+async function sendMessage() {
+    const input = document.getElementById("user-input");
+    const message = input.value.trim();
+    const chatBox = document.getElementById("chat-box");
+
+    if (!message) return;
+
+    // User message
+    chatBox.innerHTML += `
+        <div class="message user">
+            ${message}
+        </div>
+    `;
+
+    input.value = "";
+    chatBox.scrollTop = chatBox.scrollHeight;
+
+    // Typing indicator
+    chatBox.innerHTML += `
+        <div class="message bot typing" id="typing">
+            AI is typing...
+        </div>
+    `;
+    chatBox.scrollTop = chatBox.scrollHeight;
+
+    const response = await fetch("/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: message })
+    });
+
+    const data = await response.json();
+
+    document.getElementById("typing").remove();
+
+    chatBox.innerHTML += `
+        <div class="message bot">
+            ${data.response}
+        </div>
+    `;
+
+    chatBox.scrollTop = chatBox.scrollHeight;
+}
+</script>
+
+</body>
+</html>
